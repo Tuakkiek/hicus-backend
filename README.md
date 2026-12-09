@@ -1,0 +1,1 @@
+AI-powered omnichannel commerce backend built with FastAPI, unifying customer conversations, sales automation, order management, and payment verification.
