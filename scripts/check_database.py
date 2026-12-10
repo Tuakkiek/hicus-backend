@@ -1,20 +1,33 @@
 import psycopg
-from getpass import getpass
 
-database_url = getpass("Enter PostgreSQL URI: ")
+from app.core.config import get_settings
 
-with psycopg.connect(
-    database_url,
-    sslmode="require",
-    connect_timeout=10
-) as conn:
 
-    print("Connected successfully!")
+def main():
+    settings = get_settings()
 
-    with conn.cursor() as cursor:
+    if settings.database_url is None:
+        raise RuntimeError(
+            "DATABASE_URL is not configured"
+        )
 
-        cursor.execute("SELECT version();")
+    database_url = settings.database_url.get_secret_value()
 
-        result = cursor.fetchone()
+    with psycopg.connect(
+        database_url,
+        sslmode="require",
+        connect_timeout=10
+    ) as conn:
 
-        print(result)
+        print("Connected successfully!")
+
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT version();")
+
+            result = cursor.fetchone()
+
+            print(result)
+
+
+if __name__ == "__main__":
+    main()
