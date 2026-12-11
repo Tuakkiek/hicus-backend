@@ -186,6 +186,8 @@ async def receive_webhook(request: Request):
             if not text:
                 continue
 
+            print("[MESSENGER] Sender ID:", sender_id, flush=True)
+
             print("[MESSENGER] Received text message", flush=True)
 
             print("[MESSENGER] Message length:", len(text), flush=True)
