@@ -1,11 +1,14 @@
 import hashlib
 import hmac
 import json
+import httpx
 
 from fastapi import APIRouter, Query, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import get_settings
+
+from app.integrations.messenger.client import send_text_message
 
 
 router = APIRouter(
@@ -182,14 +185,44 @@ async def receive_webhook(request: Request):
             message_id = message.get("mid")
 
             text = message.get("text")
-
-            if not text:
+            
+            if not isinstance(text, str) or not text:
                 continue
-
-            print("[MESSENGER] Sender ID:", sender_id, flush=True)
-
+            
+            if not isinstance(sender_id, str) or not sender_id:
+                continue
+            
             print("[MESSENGER] Received text message", flush=True)
-
             print("[MESSENGER] Message length:", len(text), flush=True)
+            
+            reply = f"Hicus đã nhận được tin nhắn: {text[:500]}"
+            
+            try:
+                await send_text_message(
+                    recipient_id=sender_id,
+                    text=reply
+                )
+            
+            except httpx.HTTPStatusError as exc:
+            
+                print(
+                    "[MESSENGER] Send API HTTP error:",
+                    exc.response.status_code,
+                    flush=True
+                )
+            
+            except httpx.RequestError:
+            
+                print(
+                    "[MESSENGER] Network error",
+                    flush=True
+                )
+            
+            except RuntimeError:
+            
+                print(
+                    "[MESSENGER] Configuration error",
+                    flush=True
+                )
 
     return {"status": "received"}
