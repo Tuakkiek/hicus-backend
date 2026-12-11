@@ -1,16 +1,22 @@
+import hashlib
+import hmac
+import json
+
 from fastapi import APIRouter, Query, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
 from app.core.config import get_settings
-import hashlib
-import hmac
-import json
 
 
 router = APIRouter(
     prefix="/webhooks/messenger",
     tags=["Messenger"]
 )
+
+
+# ==========================================
+# GET Webhook - Verification
+# ==========================================
 
 @router.get("")
 def verify_webhook(
@@ -42,6 +48,10 @@ def verify_webhook(
     )
 
 
+# ==========================================
+# HMAC-SHA256 Signature Verification
+# ==========================================
+
 def verify_signature(
     payload: bytes,
     signature: str,
@@ -61,6 +71,11 @@ def verify_signature(
         signature.encode("utf-8")
     )
 
+
+# ==========================================
+# POST Webhook - Receive Events
+# ==========================================
+
 @router.post("")
 async def receive_webhook(request: Request):
 
@@ -68,28 +83,33 @@ async def receive_webhook(request: Request):
 
     settings = get_settings()
 
-@router.post("")
-async def receive_webhook(request: Request):
-
-    settings = get_settings()
-
     if settings.messenger_app_secret is None:
+
+        print("[MESSENGER] App Secret missing", flush=True)
+
         raise HTTPException(
             status_code=503,
             detail="Messenger is not configured"
         )
 
+    print("[MESSENGER] App Secret configured", flush=True)
+
     payload = await request.body()
 
-    signature = request.headers.get(
-        "X-Hub-Signature-256"
-    )
+    print("[MESSENGER] Payload size:", len(payload), flush=True)
+
+    signature = request.headers.get("X-Hub-Signature-256")
 
     if signature is None:
+
+        print("[MESSENGER] Signature header missing", flush=True)
+
         raise HTTPException(
             status_code=403,
             detail="Missing webhook signature"
         )
+
+    print("[MESSENGER] Signature header found", flush=True)
 
     app_secret = (
         settings.messenger_app_secret.get_secret_value()
@@ -100,6 +120,9 @@ async def receive_webhook(request: Request):
         signature,
         app_secret
     ):
+
+        print("[MESSENGER] Signature invalid", flush=True)
+
         raise HTTPException(
             status_code=403,
             detail="Invalid webhook signature"
@@ -126,12 +149,22 @@ async def receive_webhook(request: Request):
 
         page_id = entry.get("id")
 
-        print("[MESSENGER] Received Page ID:", page_id, flush=True)
-        print("[MESSENGER] Expected Page ID:",
-            settings.messenger_page_id, flush=True)
+        print(
+            "[MESSENGER] Received Page ID:",
+            page_id,
+            flush=True
+        )
+
+        print(
+            "[MESSENGER] Expected Page ID:",
+            settings.messenger_page_id,
+            flush=True
+        )
 
         if page_id != settings.messenger_page_id:
+
             print("[MESSENGER] Page ID mismatch", flush=True)
+
             continue
 
         for event in entry.get("messaging", []):
@@ -153,8 +186,8 @@ async def receive_webhook(request: Request):
             if not text:
                 continue
 
-            print("Received text message")
-            print("Message length:", len(text))
+            print("[MESSENGER] Received text message", flush=True)
+
+            print("[MESSENGER] Message length:", len(text), flush=True)
 
     return {"status": "received"}
-
