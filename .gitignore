@@ -1,10 +1,10 @@
-# Virtual environment
-.venv/
-
-# Environment variables
+# Environment
 .env
 .env.*
 !.env.example
+
+# Virtual environment
+.venv/
 
 # Python cache
 __pycache__/
@@ -12,6 +12,8 @@ __pycache__/
 
 # Testing
 .pytest_cache/
-
-# Ruff
 .ruff_cache/
+
+# IDE
+.vscode/
+.idea/

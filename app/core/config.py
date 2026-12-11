@@ -20,6 +20,16 @@ class Settings(BaseSettings):
     
     database_url: SecretStr | None = None
 
+    # Facebook Messenger
+    messenger_app_id: str | None = None
+    messenger_page_id: str | None = None
+
+    messenger_page_access_token: SecretStr | None = None
+    messenger_app_secret: SecretStr | None = None
+    messenger_verify_token: SecretStr | None = None
+
+    messenger_api_version: str = "v26.0"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

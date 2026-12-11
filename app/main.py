@@ -17,7 +17,7 @@ app = FastAPI(
 
 app.include_router(
     api_router, 
-    prefix=setting.app_v1_prefix
+    prefix=settings.api_v1_prefix
 )
 @app.get("/")
 def root(): 
