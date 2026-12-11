@@ -56,10 +56,10 @@ def main():
     }
 
     response = httpx.post(
-        url="http://127.0.0.1:8000/api/v1/webhooks/messenger",
+        url="https://hicus-backend.onrender.com/api/v1/webhooks/messenger",
         content=payload,
         headers=headers,
-        timeout=10
+        timeout=120
     )
 
     print("Status code:", response.status_code)

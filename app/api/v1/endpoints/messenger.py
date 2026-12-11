@@ -61,6 +61,12 @@ def verify_signature(
         signature.encode("utf-8")
     )
 
+@router.post("")
+async def receive_webhook(request: Request):
+
+    print("[MESSENGER] Webhook received", flush=True)
+
+    settings = get_settings()
 
 @router.post("")
 async def receive_webhook(request: Request):
@@ -99,6 +105,8 @@ async def receive_webhook(request: Request):
             detail="Invalid webhook signature"
         )
 
+    print("[MESSENGER] Signature verified", flush=True)
+
     try:
         data = json.loads(payload)
 
@@ -118,7 +126,12 @@ async def receive_webhook(request: Request):
 
         page_id = entry.get("id")
 
+        print("[MESSENGER] Received Page ID:", page_id, flush=True)
+        print("[MESSENGER] Expected Page ID:",
+            settings.messenger_page_id, flush=True)
+
         if page_id != settings.messenger_page_id:
+            print("[MESSENGER] Page ID mismatch", flush=True)
             continue
 
         for event in entry.get("messaging", []):
@@ -144,3 +157,4 @@ async def receive_webhook(request: Request):
             print("Message length:", len(text))
 
     return {"status": "received"}
+
